@@ -1,0 +1,299 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import PostingCard from '@/components/recruit/PostingCard.astro';
+import { company } from '@/data/site';
+import { postings, processSteps, notices, jobCategories, employmentTypes, careerLevels } from '@/data/recruit';
+
+// 빌드 시점 날짜 (Asia/Seoul, YYYY-MM-DD)
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const dayNum = (d: string) => Math.round(Date.parse(`${d}T00:00:00Z`) / 86_400_000);
+
+const items = postings
+  .map((p) => {
+    const closed = p.deadline ? p.deadline < today : false;
+    const dday = p.deadline && !closed ? dayNum(p.deadline) - dayNum(today) : undefined;
+    return { p, closed, dday };
+  })
+  .sort((a, b) => {
+    if (a.closed !== b.closed) return a.closed ? 1 : -1;
+    const da = a.p.deadline ?? '9999-12-31';
+    const db = b.p.deadline ?? '9999-12-31';
+    return da === db ? 0 : da < db ? -1 : 1;
+  });
+
+const hasPostings = items.length > 0;
+const filters = [
+  { key: 'category', label: '직군', options: jobCategories },
+  { key: 'employment', label: '고용 형태', options: employmentTypes },
+  { key: 'career', label: '경력', options: careerLevels },
+] as const;
+---
+
+<BaseLayout title="채용 공고">
+  <PageHero
+    eyebrow="RECRUIT"
+    title="채용 공고"
+    description="KR투자증권과 함께 성장할 인재를 기다립니다. 진행 중인 공고와 채용 절차를 확인하세요."
+  />
+
+  <section class="section" aria-labelledby="postings-title">
+    <div class="container">
+      <div class="head" data-reveal>
+        <h2 id="postings-title" class="head__title">진행 중인 채용 공고</h2>
+        {hasPostings && <span class="count" aria-hidden="true"><span id="posting-count">{items.length}</span>건</span>}
+      </div>
+
+      {
+        hasPostings && (
+          <form id="filter-bar" class="filters" hidden aria-label="채용 공고 필터" data-reveal>
+            {filters.map((f) => (
+              <div class="filters__field">
+                <label for={`f-${f.key}`}>{f.label}</label>
+                <select id={`f-${f.key}`} data-filter={f.key}>
+                  <option value="">전체</option>
+                  {f.options.map((o) => <option value={o}>{o}</option>)}
+                </select>
+              </div>
+            ))}
+            <button type="button" id="filter-reset" class="filters__reset">초기화</button>
+          </form>
+        )
+      }
+
+      <p id="filter-status" class="sr-only" aria-live="polite" role="status"></p>
+
+      {
+        hasPostings ? (
+          <>
+            <ul id="posting-list" class="list" role="list">
+              {items.map(({ p, closed, dday }) => <PostingCard posting={p} closed={closed} dday={dday} />)}
+            </ul>
+            <div id="filter-empty" class="empty" hidden>
+              <svg class="empty__icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                <circle cx="21" cy="21" r="12" fill="none" stroke="currentColor" stroke-width="2.5" />
+                <path d="m30 30 10 10M16 21h10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+              <p class="empty__title">조건에 맞는 공고가 없습니다.</p>
+              <p class="empty__text">다른 조건을 선택하거나 필터를 초기화해 보세요.</p>
+            </div>
+          </>
+        ) : (
+          <div class="empty" data-reveal>
+            <svg class="empty__icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <rect x="8" y="12" width="32" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2.5" />
+              <path d="M17 12v-2a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v2M8 24h32M24 22v4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+            <p class="empty__title">현재 진행 중인 채용 공고가 없습니다.</p>
+            <p class="empty__text">
+              새로운 공고가 등록되면 이 페이지에 게시됩니다. 다시 방문해 주시거나{' '}
+              <a href={`mailto:${company.recruitEmail}`}>{company.recruitEmail}</a>로 문의해 주세요.
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section section--subtle" aria-labelledby="process-title">
+    <div class="container">
+      <div class="head" data-reveal>
+        <h2 id="process-title" class="head__title">채용 프로세스</h2>
+      </div>
+      <ol class="steps" role="list">
+        {
+          processSteps.map((s, i) => (
+            <li class:list={['step', { 'step--last': i === processSteps.length - 1 }]} data-reveal>
+              <span class="step__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="step__body">
+                <span class="step__label" aria-hidden="true">STEP {String(i + 1).padStart(2, '0')}</span>
+                <span class="step__name">{s}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <div class="section">
+    <div class="container info-grid">
+    <section aria-labelledby="notice-title">
+      <h2 id="notice-title" class="head__title head__title--mb" data-reveal>주의사항</h2>
+      <div class="panel" data-reveal>
+        <svg class="panel__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12 11v6M12 7.5v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <ul class="panel__list">
+          {notices.map((n) => <li>{n}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="contact-title">
+      <h2 id="contact-title" class="head__title head__title--mb" data-reveal>채용 문의</h2>
+      <div class="contact" data-reveal>
+        <p class="contact__who">{company.recruitContact}</p>
+        <dl class="contact__list">
+          <div>
+            <dt>전화</dt>
+            <dd><a href={`tel:${company.recruitPhone.replaceAll('-', '')}`}>{company.recruitPhone}</a></dd>
+          </div>
+          <div>
+            <dt>이메일</dt>
+            <dd><a href={`mailto:${company.recruitEmail}`}>{company.recruitEmail}</a></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .head { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-6); }
+  .head__title { font-size: var(--fs-h2); color: var(--brand-900); }
+  .head__title--mb { margin-bottom: var(--space-5); }
+  .count {
+    padding: 0.2rem 0.9rem; border-radius: var(--radius-pill); background: var(--brand-900); color: var(--white);
+    font-weight: 800; font-size: var(--fs-sm);
+  }
+
+  .filters {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); padding: var(--space-5);
+    margin-bottom: var(--space-6); background: var(--color-bg-subtle); border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  }
+  .filters[hidden] { display: none; }
+  .filters__field { display: grid; gap: var(--space-2); flex: 1 1 180px; }
+  .filters label { font-size: var(--fs-sm); font-weight: 700; color: var(--gray-700); }
+  .filters select {
+    min-height: 48px; padding: 0.5rem 0.75rem; background: var(--white); border: 1.5px solid var(--gray-400);
+    border-radius: var(--radius-sm); width: 100%;
+  }
+  .filters__reset {
+    min-height: 48px; padding: 0.5rem 1.5rem; border-radius: var(--radius-pill); background: transparent;
+    border: 1.5px solid var(--brand-900); color: var(--brand-900); font-weight: 700;
+  }
+  .filters__reset:hover { background: var(--brand-50); }
+
+  .list { list-style: none; padding: 0; display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+
+  .empty {
+    display: grid; justify-items: center; gap: var(--space-3); text-align: center; padding: var(--space-8) var(--space-5);
+    background: var(--color-bg-subtle); border: 1.5px dashed var(--gray-400); border-radius: var(--radius-lg);
+  }
+  .empty[hidden] { display: none; }
+  .empty__icon { width: 72px; height: 72px; color: var(--brand-700); }
+  .empty__title { font-size: var(--fs-h3); font-weight: 700; color: var(--brand-900); }
+  .empty__text { color: var(--color-text-muted); max-width: 48ch; }
+
+  /* Stepper: mobile vertical */
+  .steps { list-style: none; padding: 0; display: grid; gap: 0; counter-reset: s; }
+  .step { position: relative; display: flex; gap: var(--space-4); align-items: flex-start; padding-bottom: var(--space-5); }
+  .step:last-child { padding-bottom: 0; }
+  .step::before {
+    content: ''; position: absolute; left: 23px; top: 48px; bottom: 0; width: 2px; background: var(--brand-100);
+  }
+  .step:last-child::before { display: none; }
+  .step__num {
+    flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+    background: var(--white); border: 2px solid var(--brand-700); color: var(--brand-800); font-weight: 800; position: relative; z-index: 1;
+  }
+  .step__body { display: grid; gap: 2px; padding-top: 0.2rem; }
+  .step__label { font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.1em; color: var(--accent-700); }
+  .step__name { font-size: var(--fs-lg); font-weight: 700; color: var(--brand-900); }
+  .step--last .step__num { background: var(--accent-500); border-color: var(--accent-500); color: var(--brand-950); }
+  .step--last .step__name { color: var(--brand-900); }
+
+  @media (min-width: 900px) {
+    .steps { grid-template-columns: repeat(6, 1fr); gap: var(--space-3); }
+    .step { flex-direction: column; align-items: center; text-align: center; padding-bottom: 0; }
+    .step::before { left: calc(50% + 24px); right: calc(-50% - var(--space-3) + 24px); top: 23px; bottom: auto; width: auto; height: 2px; }
+    .step__body { justify-items: center; }
+    .step__name { font-size: var(--fs-base); }
+  }
+
+  .panel {
+    display: flex; gap: var(--space-4); padding: var(--space-5); background: var(--color-bg-subtle);
+    border: 1px solid var(--color-border); border-left: 4px solid var(--accent-500); border-radius: var(--radius-md);
+  }
+  .panel__icon { flex: none; width: 28px; height: 28px; color: var(--accent-700); }
+  .panel__list { display: grid; gap: var(--space-2); padding-left: 1.1rem; color: var(--gray-700); }
+
+  .info-grid { display: grid; gap: var(--space-8); }
+  @media (min-width: 960px) { .info-grid { grid-template-columns: 1.4fr 1fr; gap: var(--space-7); } }
+  .contact { padding: var(--space-6); background: var(--white); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+  .contact__who { font-size: var(--fs-lg); font-weight: 700; color: var(--brand-900); margin-bottom: var(--space-4); }
+  .contact__list { display: grid; gap: var(--space-3); }
+  .contact__list div { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+  .contact__list dt { width: 4rem; font-weight: 700; color: var(--color-text-muted); }
+  .contact__list dd { font-weight: 600; }
+</style>
+
+<script>
+  import { jobCategories, employmentTypes, careerLevels } from '@/data/recruit';
+
+  const bar = document.getElementById('filter-bar');
+  if (bar) {
+    const allow: Record<string, readonly string[]> = {
+      category: jobCategories,
+      employment: employmentTypes,
+      career: careerLevels,
+    };
+    const keys = Object.keys(allow);
+    const selects = new Map<string, HTMLSelectElement>();
+    keys.forEach((k) => {
+      const el = document.getElementById(`f-${k}`);
+      if (el instanceof HTMLSelectElement) selects.set(k, el);
+    });
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-posting]'));
+    const countEl = document.getElementById('posting-count');
+    const emptyEl = document.getElementById('filter-empty');
+    const statusEl = document.getElementById('filter-status');
+    const resetBtn = document.getElementById('filter-reset');
+
+    const valid = (k: string, v: string | null): string => (v && allow[k]?.includes(v) ? v : '');
+
+    const apply = (sync: boolean) => {
+      const sel: Record<string, string> = {};
+      keys.forEach((k) => {
+        sel[k] = valid(k, selects.get(k)?.value ?? '');
+      });
+      let shown = 0;
+      items.forEach((li) => {
+        const ok = keys.every((k) => !sel[k] || li.dataset[k] === sel[k]);
+        li.hidden = !ok;
+        if (ok) shown += 1;
+      });
+      if (countEl) countEl.textContent = String(shown);
+      if (emptyEl) emptyEl.hidden = shown !== 0;
+      if (statusEl) statusEl.textContent = shown === 0 ? '조건에 맞는 공고가 없습니다.' : `채용 공고 ${shown}건이 표시됩니다.`;
+      if (sync) {
+        const params = new URLSearchParams();
+        keys.forEach((k) => {
+          if (sel[k]) params.set(k, sel[k]);
+        });
+        const qs = params.toString();
+        history.replaceState(null, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
+      }
+    };
+
+    const initial = new URLSearchParams(location.search);
+    keys.forEach((k) => {
+      const s = selects.get(k);
+      if (s) s.value = valid(k, initial.get(k));
+      s?.addEventListener('change', () => apply(true));
+    });
+    resetBtn?.addEventListener('click', () => {
+      selects.forEach((s) => {
+        s.value = '';
+      });
+      apply(true);
+    });
+    bar.addEventListener('submit', (e) => e.preventDefault());
+    bar.hidden = false;
+    apply(false);
+    if (statusEl) statusEl.textContent = '';
+  }
+</script>

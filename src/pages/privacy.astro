@@ -1,0 +1,62 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import { company } from '@/data/site';
+
+const sections = [
+  '수집하는 개인정보 항목',
+  '수집 및 이용 목적',
+  '보유 및 이용 기간',
+  '개인정보의 제3자 제공',
+  '개인정보 처리 위탁',
+  '정보주체의 권리와 행사 방법',
+  '개인정보 보호책임자',
+  '고지 의무',
+] as const;
+---
+
+<BaseLayout title="개인정보처리방침">
+  <PageHero eyebrow="PRIVACY" title="개인정보처리방침" />
+  <section class="section">
+    <div class="container--narrow">
+      <div class="notice" role="note" data-reveal>
+        <svg class="notice__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12 11v6M12 7.5v.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <div>
+          <p class="notice__title">공식 개인정보처리방침 문안 게재 예정</p>
+          <p>
+            회사의 공식 개인정보처리방침 문안이 확정되면 이 영역에 게재됩니다. 아래 항목은 일반적인 구성을 보여주는
+            목차이며, 법적 효력이 있는 내용이 아닙니다. 문의: <a href={`mailto:${company.recruitEmail}`}>{company.recruitEmail}</a>
+          </p>
+        </div>
+      </div>
+
+      <ol class="policy" role="list">
+        {
+          sections.map((s) => (
+            <li class="policy__item" data-reveal>
+              <h2 class="policy__title">{s}</h2>
+              <p class="policy__text">회사 공식 문안으로 교체 필요</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notice {
+    display: flex; gap: var(--space-4); padding: var(--space-5); margin-bottom: var(--space-7);
+    background: var(--accent-100); border: 1px solid var(--accent-500); border-radius: var(--radius-md);
+  }
+  .notice__icon { flex: none; width: 28px; height: 28px; color: var(--accent-700); }
+  .notice__title { font-weight: 800; color: var(--brand-900); margin-bottom: var(--space-1); font-size: var(--fs-lg); }
+  .policy { list-style: none; padding: 0; counter-reset: p; display: grid; gap: var(--space-5); }
+  .policy__item { counter-increment: p; padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+  .policy__title { font-size: var(--fs-h3); color: var(--brand-900); margin-bottom: var(--space-2); }
+  .policy__title::before { content: counter(p) '. '; color: var(--accent-700); }
+  .policy__text { color: var(--color-text-muted); }
+</style>

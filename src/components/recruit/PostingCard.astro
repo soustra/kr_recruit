@@ -1,0 +1,110 @@
+---
+import type { Posting } from '@/data/recruit';
+import { company, safeExternalUrl } from '@/data/site';
+
+interface Props {
+  posting: Posting;
+  closed: boolean;
+  /** 마감까지 남은 일수 (진행 중이고 마감일이 있을 때만) */
+  dday?: number | undefined;
+}
+const { posting, closed, dday } = Astro.props;
+
+const applyUrl = safeExternalUrl(posting.applyUrl);
+const mailHref = `mailto:${company.recruitEmail}?subject=${encodeURIComponent(`[지원] ${posting.title}`)}`;
+const deadlineText = posting.deadline ? `마감일 ${posting.deadline.replaceAll('-', '.')}` : '채용 시 마감';
+const ddayText = dday === undefined ? '' : dday === 0 ? 'D-Day' : `D-${dday}`;
+const titleId = `posting-${posting.id}`;
+---
+
+<li
+  class="posting"
+  data-posting
+  data-category={posting.category}
+  data-employment={posting.employment}
+  data-career={posting.career}
+  data-reveal
+>
+  <article class:list={['card', { 'card--closed': closed }]} aria-labelledby={titleId}>
+    <div class="card__head">
+      <ul class="tags" role="list" aria-label="공고 분류">
+        <li class="tag tag--accent">{posting.category}</li>
+        <li class="tag">{posting.department}</li>
+        <li class="tag">{posting.employment}</li>
+        <li class="tag">{posting.career}</li>
+      </ul>
+      {closed ? <span class="badge badge--closed">마감</span> : ddayText && <span class="badge badge--dday">{ddayText}</span>}
+    </div>
+    <h3 id={titleId} class="card__title">{posting.title}</h3>
+    {posting.summary && <p class="card__summary">{posting.summary}</p>}
+    <div class="card__foot">
+      <p class="card__deadline">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" class="card__icon">
+          <rect x="3" y="4" width="14" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6" />
+          <path d="M3 8h14M7 2.5v3M13 2.5v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        {deadlineText}
+      </p>
+      {
+        closed ? (
+          <span class="card__closed-note">지원 마감</span>
+        ) : applyUrl ? (
+          <a class="apply" href={applyUrl} target="_blank" rel="noopener noreferrer">
+            지원하기<span class="sr-only"> (새 창)</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" class="apply__icon">
+              <path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        ) : (
+          <a class="apply" href={mailHref}>
+            이메일로 지원하기
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false" class="apply__icon">
+              <path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        )
+      }
+    </div>
+  </article>
+</li>
+
+<style>
+  .posting[hidden] { display: none; }
+  .card {
+    display: grid; gap: var(--space-4); height: 100%; padding: var(--space-5);
+    background: var(--white); border: 1px solid var(--color-border); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm); transition: box-shadow var(--dur-base), border-color var(--dur-base), transform var(--dur-base) var(--ease-out);
+    align-content: start;
+  }
+  .card:hover { box-shadow: var(--shadow-md); border-color: var(--brand-100); transform: translateY(-2px); }
+  .card--closed { background: var(--gray-50); color: var(--color-text-muted); box-shadow: none; }
+  .card--closed:hover { transform: none; box-shadow: none; border-color: var(--color-border); }
+  .card__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+  .tags { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; }
+  .tag {
+    padding: 0.2rem 0.7rem; border-radius: var(--radius-pill); font-size: var(--fs-xs); font-weight: 600;
+    background: var(--brand-50); color: var(--brand-800);
+  }
+  .tag--accent { background: var(--accent-100); color: var(--accent-700); }
+  .card--closed .tag { background: var(--gray-100); color: var(--gray-600); }
+  .badge { padding: 0.2rem 0.75rem; border-radius: var(--radius-pill); font-size: var(--fs-xs); font-weight: 800; white-space: nowrap; }
+  .badge--dday { background: var(--brand-900); color: var(--white); }
+  .badge--closed { background: var(--gray-200); color: var(--gray-700); }
+  .card__title { font-size: var(--fs-h3); color: var(--brand-900); }
+  .card--closed .card__title { color: var(--gray-700); }
+  .card__summary { color: var(--color-text-muted); }
+  .card__foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+    padding-top: var(--space-4); border-top: 1px solid var(--color-border);
+  }
+  .card__deadline { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); font-weight: 600; color: var(--color-text-muted); }
+  .card__icon { width: 1.1rem; height: 1.1rem; }
+  .card__closed-note { font-size: var(--fs-sm); font-weight: 700; color: var(--gray-600); }
+  .apply {
+    display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0.5rem 1.25rem;
+    border-radius: var(--radius-pill); background: var(--brand-900); color: var(--white); font-weight: 700; text-decoration: none;
+    transition: background var(--dur-fast);
+  }
+  .apply:hover { background: var(--brand-700); }
+  .apply__icon { width: 1.1em; height: 1.1em; }
+</style>

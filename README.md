@@ -54,6 +54,6 @@ add_header Content-Security-Policy "frame-ancestors 'none'; object-src 'none'; b
 
 ## 확인 필요 사항
 - 색상 팔레트: 회사 홈페이지 캡처 기준 적용 완료 (네이비 #0A2240, 블루 #0056B8)
-- 로고: 현재 텍스트 워드마크. 공식 로고 파일로 `src/components/Logo.astro` 교체
+- 로고: 공식 로고 적용 완료 (원본 PNG를 SVG로 변환, `src/assets/brand/`)
 - 개인정보처리방침: `/privacy/`에 회사 공식 문안 게재
 - 이미지: 문서 제공 이미지 2종 사용 중. 고해상도 원본/라이선스 확인

@@ -1,0 +1,51 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'a'> {
+  href: string;
+  variant?: 'primary' | 'secondary' | 'ghost-inverse' | 'light';
+  size?: 'md' | 'lg';
+  /** 오른쪽 화살표 아이콘 표시 */
+  arrow?: boolean;
+}
+
+const { href, variant = 'primary', size = 'md', arrow = true, class: className, ...rest } = Astro.props;
+const external = /^https?:\/\//.test(href);
+---
+
+<a
+  href={href}
+  class:list={['btn', `btn--${variant}`, `btn--${size}`, className]}
+  {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+  {...rest}
+>
+  <slot />
+  {external && <span class="sr-only"> (새 창)</span>}
+  {arrow && (
+    <svg class="btn__icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+      <path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  )}
+</a>
+
+<style>
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 48px; padding: 0.75rem 1.5rem; border-radius: var(--radius-pill);
+    font-weight: 700; text-decoration: none; line-height: 1.2; border: 1.5px solid transparent;
+    transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast);
+  }
+  .btn--lg { min-height: 56px; padding: 1rem 2rem; font-size: var(--fs-lg); }
+  .btn__icon { width: 1.15em; height: 1.15em; transition: transform var(--dur-base) var(--ease-out); }
+  .btn:hover .btn__icon { transform: translateX(3px); }
+  .btn:active { transform: translateY(1px); }
+
+  .btn--primary { background: var(--brand-900); color: var(--white); }
+  .btn--primary:hover { background: var(--brand-700); }
+  .btn--secondary { background: transparent; color: var(--brand-900); border-color: var(--brand-900); }
+  .btn--secondary:hover { background: var(--brand-50); }
+  .btn--light { background: var(--white); color: var(--brand-900); }
+  .btn--light:hover { background: var(--accent-100); }
+  .btn--ghost-inverse { background: transparent; color: var(--white); border-color: rgb(255 255 255 / 0.6); }
+  .btn--ghost-inverse:hover { background: rgb(255 255 255 / 0.1); border-color: var(--white); }
+</style>

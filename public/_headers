@@ -1,0 +1,15 @@
+# 정적 호스팅(Cloudflare Pages / Netlify) 보안 헤더
+# CSP의 script-src/style-src 해시는 각 HTML의 <meta>에서 지정되며,
+# 아래 헤더 CSP는 meta로 지정할 수 없는 지시어(frame-ancestors 등)를 보완합니다. (두 정책 모두 만족해야 로드됨)
+/*
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

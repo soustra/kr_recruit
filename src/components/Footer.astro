@@ -1,0 +1,45 @@
+---
+import Logo from './Logo.astro';
+import { company, nav } from '@/data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      <Logo inverse />
+      <address class="site-footer__address">
+        ({company.postcode}) {company.address} {company.addressDetail}<br />
+        채용 문의 <a href={`mailto:${company.recruitEmail}`}>{company.recruitEmail}</a>
+        <span aria-hidden="true"> · </span>
+        <a href={`tel:${company.recruitPhone.replace(/-/g, '')}`}>{company.recruitPhone}</a>
+      </address>
+    </div>
+    <nav aria-label="하단 메뉴">
+      <ul role="list" class="site-footer__nav">
+        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        <li><a href="/privacy/" class="site-footer__strong">개인정보처리방침</a></li>
+        <li>
+          <a href={company.homepage} target="_blank" rel="noopener noreferrer">
+            회사 홈페이지<span class="sr-only"> (새 창)</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container site-footer__bottom">
+    <p>© {year} {company.nameKo} · {company.nameEn} All rights reserved.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: var(--brand-950); color: rgb(255 255 255 / 0.72); font-size: var(--fs-sm); }
+  .site-footer a { color: rgb(255 255 255 / 0.85); text-decoration: none; }
+  .site-footer a:hover { color: var(--white); text-decoration: underline; }
+  .site-footer__inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-6); padding-block: var(--space-8) var(--space-6); }
+  .site-footer__brand { display: grid; gap: var(--space-4); }
+  .site-footer__address { font-style: normal; line-height: 1.8; }
+  .site-footer__nav { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+  .site-footer__strong { font-weight: 700; color: var(--white) !important; }
+  .site-footer__bottom { border-top: 1px solid rgb(255 255 255 / 0.1); padding-block: var(--space-5); font-size: var(--fs-xs); color: rgb(255 255 255 / 0.55); }
+</style>

@@ -8,6 +8,7 @@ npm ci
 npm run dev       # 개발 서버 (CSP는 빌드 결과에서만 적용됨)
 npm run build     # 타입 검사 + 정적 빌드 → dist/
 npm run preview   # 빌드 결과 미리보기
+npm run preview:local  # 웹서버 없이 파일로 열어보는 사본 → preview/ (index.html 더블클릭)
 ```
 배포 도메인은 환경변수 `SITE_URL`로 지정합니다 (기본값 `https://recruit.krsec.co.kr`, canonical/OG URL에 사용).
 

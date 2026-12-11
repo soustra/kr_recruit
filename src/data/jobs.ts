@@ -10,9 +10,6 @@ export interface JobGroup {
   name: string;
   en: string;
   tagline: string;
-  /** src/assets/images 내 파일명 */
-  image: 'trading-desk' | 'team-meeting';
-  imageAlt: string;
   units: readonly JobUnit[];
 }
 
@@ -22,8 +19,6 @@ export const jobGroups: readonly JobGroup[] = [
     name: '영업직군',
     en: 'Front Office',
     tagline: '시장의 최전선에서 수익을 창출하는 핵심 부문',
-    image: 'trading-desk',
-    imageAlt: '여러 대의 시세 모니터 앞에서 키보드로 매매 업무를 하는 모습',
     units: [
       { name: '채권부문', description: '채권 및 국채선물 시장에 대한 깊은 이해를 바탕으로 최적의 매매·영업 전략을 수립하고 실행합니다. 철저한 한도 준수와 리스크 관리로 상품 자산을 효율적으로 운용합니다.' },
       { name: '매크로투자부문', description: '글로벌 거시 경제 흐름과 금융 시장 분석을 기반으로 차별화된 투자 기회를 발굴합니다. 선진 투자 기법 연구로 최적의 자산 운용 전략을 실행합니다.' },
@@ -36,8 +31,6 @@ export const jobGroups: readonly JobGroup[] = [
     name: '관리직군',
     en: 'Middle & Back Office',
     tagline: '회사의 안정적인 운영과 성장을 지탱하는 관리 부문',
-    image: 'team-meeting',
-    imageAlt: '재무 보고서와 노트북을 보며 회의하는 모습',
     units: [
       { name: '기획관리본부', description: '중장기 사업·영업 전략을 수립하고 부서별 실적 분석으로 전사 조직을 지원합니다. 신성장 사업 발굴과 라이선스 취득으로 미래 성장 동력을 기획합니다.' },
       { name: '리스크관리본부', description: '경영과 자산 운용 과정의 리스크 요인을 선제적으로 측정하고 분석·관리합니다. 모니터링 체계와 적격성 심사로 금융 사고를 예방합니다.' },

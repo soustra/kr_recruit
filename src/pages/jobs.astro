@@ -1,13 +1,12 @@
 ---
-import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/PageHero.astro';
 import Button from '@/components/Button.astro';
 import { jobGroups } from '@/data/jobs';
-import tradingDesk from '@/assets/images/trading-desk.jpg';
-import teamMeeting from '@/assets/images/team-meeting.jpg';
+import FrontOfficeArt from '@/components/illustrations/FrontOfficeArt.astro';
+import BackOfficeArt from '@/components/illustrations/BackOfficeArt.astro';
 
-const images = { 'trading-desk': tradingDesk, 'team-meeting': teamMeeting } as const;
+const arts = { sales: FrontOfficeArt, management: BackOfficeArt } as const;
 ---
 
 <BaseLayout title="직무 소개">
@@ -34,14 +33,7 @@ const images = { 'trading-desk': tradingDesk, 'team-meeting': teamMeeting } as c
       <div class="container group__inner">
         <div class="group__head" data-reveal>
           <figure class="group__figure">
-            <Image
-              src={images[group.image]}
-              alt={group.imageAlt}
-              widths={[480, 720, 960]}
-              sizes="(min-width: 960px) 520px, 100vw"
-              loading="lazy"
-              class="group__img"
-            />
+            {(() => { const Art = arts[group.id as keyof typeof arts]; return <Art class="group__img" />; })()}
             <figcaption class="group__badge">{group.en}</figcaption>
           </figure>
           <div class="group__text">
@@ -91,7 +83,7 @@ const images = { 'trading-desk': tradingDesk, 'team-meeting': teamMeeting } as c
   .group__inner { display: grid; gap: var(--space-7); }
   .group__head { display: grid; gap: var(--space-6); align-items: center; }
   .group__figure { position: relative; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg); }
-  .group__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .group__figure :global(.group__img) { display: block; width: 100%; aspect-ratio: 4 / 3; }
   .group__badge {
     position: absolute; left: var(--space-4); bottom: var(--space-4);
     padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill);

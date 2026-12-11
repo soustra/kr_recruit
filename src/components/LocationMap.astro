@@ -1,0 +1,74 @@
+---
+/**
+ * 오시는 길 지도
+ * - 기본: 구글 지도 임베드 (API 키 불필요, iframe 샌드박스 적용)
+ * - PUBLIC_NAVER_MAP_KEY_ID 지정 시: 네이버 지도 JS API v3로 교체 (주소를 지오코딩해 마커 표시)
+ *   네이버 지도 로드에 실패하면 구글 지도가 그대로 유지됩니다.
+ */
+import { company } from '@/data/site';
+
+const naverKeyId = import.meta.env.PUBLIC_NAVER_MAP_KEY_ID ?? '';
+const validKey = /^[A-Za-z0-9]{4,64}$/.test(naverKeyId) ? naverKeyId : '';
+const googleSrc = `https://www.google.com/maps?q=${encodeURIComponent(company.mapQuery)}&hl=ko&z=17&output=embed`;
+---
+
+<div class="location-map" data-location-map data-naver-key={validKey || undefined} data-address={company.mapQuery}>
+  <iframe
+    class="location-map__frame"
+    src={googleSrc}
+    title={`${company.nameKo} 위치 지도`}
+    loading="lazy"
+    referrerpolicy="strict-origin-when-cross-origin"
+    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+    allowfullscreen
+  ></iframe>
+  <div class="location-map__naver" data-naver-canvas hidden role="region" aria-label={`${company.nameKo} 위치 (네이버 지도)`}></div>
+</div>
+
+<style>
+  .location-map { position: relative; min-height: 320px; height: 100%; background: var(--brand-50); }
+  .location-map__frame, .location-map__naver { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+
+<script>
+  type NaverMaps = {
+    maps: {
+      Map: new (el: HTMLElement, opts: object) => unknown;
+      LatLng: new (lat: number, lng: number) => unknown;
+      Marker: new (opts: object) => unknown;
+      Service: {
+        geocode: (q: { query: string }, cb: (status: number, res: { v2: { addresses: { x: string; y: string }[] } }) => void) => void;
+        Status: { OK: number };
+      };
+    };
+  };
+
+  const root = document.querySelector<HTMLElement>('[data-location-map]');
+  const key = root?.dataset['naverKey'];
+  const address = root?.dataset['address'];
+  const canvas = root?.querySelector<HTMLElement>('[data-naver-canvas]');
+
+  if (root && key && address && canvas && /^[A-Za-z0-9]{4,64}$/.test(key)) {
+    // 인증 실패 시 네이버가 호출하는 전역 훅 → 구글 지도 유지
+    (window as unknown as { navermap_authFailure: () => void }).navermap_authFailure = () => {
+      canvas.hidden = true;
+    };
+    const s = document.createElement('script');
+    s.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(key)}&submodules=geocoder`;
+    s.async = true;
+    s.onload = () => {
+      const naver = (window as unknown as { naver?: NaverMaps }).naver;
+      if (!naver?.maps?.Service) return;
+      naver.maps.Service.geocode({ query: address }, (status, res) => {
+        const hit = res?.v2?.addresses?.[0];
+        if (status !== naver.maps.Service.Status.OK || !hit) return;
+        const pos = new naver.maps.LatLng(Number(hit.y), Number(hit.x));
+        canvas.hidden = false;
+        const map = new naver.maps.Map(canvas, { center: pos, zoom: 17, zoomControl: true });
+        new naver.maps.Marker({ position: pos, map });
+        root.querySelector('iframe')?.remove();
+      });
+    };
+    document.head.append(s);
+  }
+</script>

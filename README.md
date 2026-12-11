@@ -58,3 +58,13 @@ add_header Content-Security-Policy "frame-ancestors 'none'; object-src 'none'; b
 - 로고: 공식 로고 적용 완료 (원본 PNG를 SVG로 변환, `src/assets/brand/`)
 - 개인정보처리방침: `/privacy/`에 회사 공식 문안 게재
 - 이미지: 문서 제공 이미지 2종 사용 중. 고해상도 원본/라이선스 확인
+
+## 오시는 길 지도
+- 기본은 구글 지도 임베드입니다. API 키가 필요 없고, CSP는 `frame-src https://www.google.com`만 허용합니다.
+- **네이버 지도로 바꾸려면**
+  1. [NAVER Cloud Platform](https://www.ncloud.com) 콘솔 → Services → Application Services → **Maps** → Application 등록
+  2. API 선택: **Dynamic Map**, **Geocoding** 체크
+  3. Web 서비스 URL에 실제 배포 도메인(예: `https://recruit.krsec.co.kr`)을 등록
+  4. 발급된 **Client ID**를 빌드 환경변수로 지정: `PUBLIC_NAVER_MAP_KEY_ID=발급값 npm run build`
+     (Client ID는 공개 식별자이며 등록된 도메인에서만 동작합니다. Client Secret은 사용하지 않습니다.)
+  - 키를 지정하면 네이버 도메인이 CSP에 자동으로 추가되고, 네이버 지도 로드에 실패하면 구글 지도가 그대로 표시됩니다.

@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import LocationMap from '@/components/LocationMap.astro';
 import Button from '@/components/Button.astro';
 import heroYeouido from '@/assets/images/hero-yeouido.jpg';
 import { company } from '@/data/site';
@@ -42,7 +43,6 @@ const icons: Record<BenefitIcon, string[]> = {
         <Button href={hero.cta.href} variant="light" size="lg">{hero.cta.label}</Button>
       </div>
     </div>
-    <div class="hero__scroll" aria-hidden="true"><span class="hero__scroll-dot"></span></div>
   </section>
 
   <!-- 2. About -->
@@ -133,24 +133,8 @@ const icons: Record<BenefitIcon, string[]> = {
         <h2 id="location-title">오시는 길</h2>
       </div>
       <div class="loc">
-        <div class="map" aria-hidden="true" data-reveal>
-          <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" focusable="false">
-            <defs>
-              <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M40 0H0V40" fill="none" class="map__grid" />
-              </pattern>
-            </defs>
-            <rect width="600" height="400" class="map__bg" />
-            <rect width="600" height="400" fill="url(#grid)" />
-            <path d="M-20 70 C 120 120, 200 40, 320 90 S 520 190, 640 140 L 640 220 C 520 270, 400 170, 320 190 S 120 200, -20 160 Z" class="map__river" />
-            <path d="M0 300H600M0 340H600M120 230V400M260 250V400M420 220V400M520 240V400" class="map__road" />
-            <g class="map__pin" transform="translate(300 280)">
-              <circle r="26" class="map__pulse" />
-              <path d="M0 0c-16-20-22-30-22-42a22 22 0 0 1 44 0c0 12-6 22-22 42z" transform="translate(0 4)" />
-              <circle cx="0" cy="-34" r="8" class="map__pin-dot" />
-            </g>
-          </svg>
-          <span class="map__river-label">한강</span>
+        <div class="map" data-reveal>
+          <LocationMap />
         </div>
         <div class="info" data-reveal>
           <h3 class="info__name">{company.nameKo}</h3>
@@ -215,17 +199,6 @@ const icons: Record<BenefitIcon, string[]> = {
   .hero__sub { font-size: var(--fs-lg); color: rgb(255 255 255 / 0.85); max-width: 40rem; }
   .hero__subline { display: block; }
   .hero__cta { margin-top: var(--space-4); }
-  .hero__scroll {
-    position: absolute; bottom: var(--space-6); left: 50%; width: 24px; height: 40px; margin-left: -12px;
-    border: 2px solid rgb(255 255 255 / 0.55); border-radius: var(--radius-pill);
-  }
-  .hero__scroll-dot {
-    position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px;
-    border-radius: 2px; background: var(--accent-500);
-    animation: scroll-cue 1.8s var(--ease-out) infinite;
-  }
-  @keyframes scroll-cue { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
-  @media (max-width: 480px) { .hero__scroll { display: none; } }
 
   /* ---------- About ---------- */
   .about__grid { display: grid; gap: var(--space-8); align-items: center; }
@@ -301,19 +274,9 @@ const icons: Record<BenefitIcon, string[]> = {
   .loc { display: grid; gap: var(--space-6); }
   @media (min-width: 900px) { .loc { grid-template-columns: 1.3fr 1fr; align-items: stretch; } }
   .map {
-    position: relative; overflow: hidden; min-height: 280px; border-radius: var(--radius-lg);
+    position: relative; overflow: hidden; min-height: 360px; border-radius: var(--radius-lg);
     border: 1px solid var(--color-border);
   }
-  .map svg { width: 100%; height: 100%; min-height: 280px; }
-  .map__bg { fill: var(--brand-50); }
-  .map__grid { stroke: var(--brand-100); stroke-width: 1; }
-  .map__river { fill: var(--brand-100); stroke: var(--brand-600); stroke-opacity: 0.25; stroke-width: 2; }
-  .map__road { stroke: var(--white); stroke-width: 10; fill: none; }
-  .map__pin path { fill: var(--brand-900); }
-  .map__pin-dot { fill: var(--accent-500); }
-  .map__pulse { fill: var(--accent-500); fill-opacity: 0.25; transform-box: fill-box; transform-origin: center; animation: pulse 2.4s ease-out infinite; }
-  @keyframes pulse { from { transform: scale(0.5); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
-  .map__river-label { position: absolute; top: 14%; left: 8%; font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.2em; color: var(--brand-700); }
   .info {
     display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-7) var(--space-6);
     background: var(--white); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md);

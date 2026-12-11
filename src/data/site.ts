@@ -11,6 +11,8 @@ export const company = {
   recruitPhone: '02-2168-7488',
   recruitContact: '경영지원본부 인사 담당자',
   homepage: 'https://www.krsec.co.kr',
+  /** 지도 표시·검색용 주소 */
+  mapQuery: '서울특별시 영등포구 여의나루로 57 신송센터빌딩',
   /** 지도 서비스 바로가기 (주소 검색 링크 — 외부 지도 스크립트를 로드하지 않음) */
   mapLinks: [
     { label: '네이버 지도', href: 'https://map.naver.com/p/search/' + encodeURIComponent('서울특별시 영등포구 여의나루로 57') },

@@ -1,0 +1,150 @@
+---
+import Logo from './Logo.astro';
+import { nav, withBase } from '@/data/site';
+
+interface Props { transparent?: boolean }
+const { transparent = false } = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.slice(base.length).replace(/\/?$/, '/');
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class:list={['site-header', { 'site-header--transparent': transparent }]} data-header>
+  <div class="container site-header__inner">
+    <a href={withBase('/')} class="site-header__logo" aria-label="KR투자증권 인재채용 홈">
+      <Logo />
+    </a>
+
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      data-menu-toggle
+    >
+      <span class="sr-only" data-menu-label>메뉴 열기</span>
+      <span class="menu-toggle__bar" aria-hidden="true"></span>
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="주 메뉴" data-nav>
+      <ul role="list" class="site-nav__list">
+        {nav.map((item) => (
+          <li>
+            <a href={withBase(item.href)} class="site-nav__link" aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href={withBase('/recruit/')} class="site-nav__cta">지원하기</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 100; height: var(--header-h);
+    background: rgb(255 255 255 / 0.92);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--color-border);
+    transition: background var(--dur-base), border-color var(--dur-base), box-shadow var(--dur-base);
+  }
+  .site-header.is-scrolled { box-shadow: var(--shadow-sm); }
+  .site-header__inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); }
+  .site-header__logo { text-decoration: none; display: inline-flex; }
+
+  .site-nav { display: flex; align-items: center; gap: var(--space-6); }
+  .site-nav__list { display: flex; gap: var(--space-2); }
+  .site-nav__link {
+    position: relative; display: block; padding: var(--space-2) var(--space-4);
+    color: var(--gray-700); font-weight: 600; text-decoration: none; border-radius: var(--radius-sm);
+    transition: color var(--dur-fast);
+  }
+  .site-nav__link:hover { color: var(--brand-900); }
+  .site-nav__link[aria-current='page'] { color: var(--brand-600); }
+  .site-nav__link[aria-current='page']::after {
+    content: ''; position: absolute; left: var(--space-4); right: var(--space-4); bottom: -2px; height: 2px; background: var(--brand-600);
+  }
+  .site-nav__cta {
+    padding: 0.625rem 1.25rem; border-radius: var(--radius-pill); background: var(--brand-900); color: var(--white);
+    font-weight: 700; font-size: var(--fs-sm); text-decoration: none; transition: background var(--dur-fast);
+  }
+  .site-nav__cta:hover { background: var(--brand-700); }
+
+  /* 투명 헤더: 메인 히어로 위 (스크롤 전) */
+  .site-header--transparent:not(.is-scrolled):not(.is-open) {
+    position: fixed; inset-inline: 0; background: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .site-header--transparent:not(.is-scrolled):not(.is-open) :global(.logo) { color: var(--white); }
+  .site-header--transparent:not(.is-scrolled):not(.is-open) :global(.logo__sub) { color: rgb(255 255 255 / 0.75); }
+  .site-header--transparent:not(.is-scrolled):not(.is-open) .site-nav__link { color: rgb(255 255 255 / 0.85); }
+  .site-header--transparent:not(.is-scrolled):not(.is-open) .site-nav__link:hover { color: var(--white); }
+  .site-header--transparent:not(.is-scrolled):not(.is-open) .site-nav__cta { background: var(--white); color: var(--brand-900); }
+  .site-header--transparent:not(.is-scrolled):not(.is-open) .menu-toggle__bar,
+  .site-header--transparent:not(.is-scrolled):not(.is-open) .menu-toggle__bar::before,
+  .site-header--transparent:not(.is-scrolled):not(.is-open) .menu-toggle__bar::after { background: var(--white); }
+  .site-header--transparent.is-scrolled { position: fixed; inset-inline: 0; }
+
+  .menu-toggle { display: none; position: relative; width: 44px; height: 44px; border: 0; background: transparent; border-radius: var(--radius-sm); }
+  .menu-toggle__bar, .menu-toggle__bar::before, .menu-toggle__bar::after {
+    position: absolute; left: 11px; width: 22px; height: 2px; background: var(--brand-900); border-radius: 2px;
+    transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast);
+  }
+  .menu-toggle__bar { top: 21px; }
+  .menu-toggle__bar::before, .menu-toggle__bar::after { content: ''; left: 0; }
+  .menu-toggle__bar::before { transform: translateY(-7px); }
+  .menu-toggle__bar::after { transform: translateY(7px); }
+  .menu-toggle[aria-expanded='true'] .menu-toggle__bar { background: transparent; }
+  .menu-toggle[aria-expanded='true'] .menu-toggle__bar::before { transform: rotate(45deg); }
+  .menu-toggle[aria-expanded='true'] .menu-toggle__bar::after { transform: rotate(-45deg); }
+
+  @media (max-width: 860px) {
+    .menu-toggle { display: block; }
+    .site-nav {
+      position: fixed; top: var(--header-h); left: 0; right: 0; bottom: 0;
+      flex-direction: column; align-items: stretch; gap: var(--space-5);
+      padding: var(--space-6) var(--gutter); background: var(--white);
+      visibility: hidden; opacity: 0; transform: translateY(-8px);
+      transition: opacity var(--dur-base), transform var(--dur-base) var(--ease-out), visibility 0s linear var(--dur-base);
+    }
+    .is-open .site-nav { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+    .site-nav__list { flex-direction: column; gap: 0; }
+    .site-nav__link { padding: var(--space-4) 0; font-size: 1.25rem; border-bottom: 1px solid var(--color-border); border-radius: 0; color: var(--gray-900) !important; }
+    .site-nav__link[aria-current='page']::after { display: none; }
+    .site-nav__link[aria-current='page'] { color: var(--brand-700) !important; }
+    .site-nav__cta { text-align: center; padding: var(--space-4); font-size: var(--fs-base); background: var(--brand-900) !important; color: var(--white) !important; }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+
+  if (header && toggle && label && nav) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      label.textContent = open ? '메뉴 닫기' : '메뉴 열기';
+      header.classList.toggle('is-open', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && header.classList.contains('is-open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    nav.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    matchMedia('(min-width: 861px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+</script>

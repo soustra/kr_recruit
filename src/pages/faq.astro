@@ -1,0 +1,132 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import { faqGroups } from '@/data/faq';
+import { company } from '@/data/site';
+---
+
+<BaseLayout title="자주 묻는 질문">
+  <PageHero
+    eyebrow="FAQ"
+    title="자주 묻는 질문"
+    description="지원 전에 궁금하신 내용을 확인해 보세요."
+  />
+
+  <div class="section">
+    <div class="container faq">
+      <nav class="faq__nav" aria-label="질문 카테고리">
+        <ul role="list" class="faq__navlist">
+          {faqGroups.map((g) => (
+            <li><a class="faq__navlink" href={`#${g.id}`}>{g.title}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="faq__body">
+        {faqGroups.map((group) => (
+          <section id={group.id} class="faq__group" aria-labelledby={`${group.id}-title`} data-reveal>
+            <h2 id={`${group.id}-title`} class="faq__title">{group.title}</h2>
+            <div class="acc">
+              {group.items.map((item) => (
+                <details class="acc__item">
+                  <summary class="acc__summary">
+                    <span class="badge badge--q" aria-hidden="true">Q</span>
+                    <span class="acc__q">{item.q}</span>
+                    <svg class="acc__chev" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                      <path d="m5 7.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </summary>
+                  <div class="acc__answer">
+                    <span class="badge badge--a" aria-hidden="true">A</span>
+                    <div class="acc__text">
+                      {item.a.map((p) => <p>{p}</p>)}
+                    </div>
+                  </div>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))}
+
+        <aside class="contact" aria-labelledby="contact-title" data-reveal>
+          <h2 id="contact-title" class="contact__title">원하는 답변을 찾지 못하셨나요?</h2>
+          <p class="contact__desc">{company.recruitContact}에게 문의해 주세요.</p>
+          <ul class="contact__list" role="list">
+            <li>
+              <span class="contact__label">전화</span>
+              <a href={`tel:${company.recruitPhone.replace(/-/g, '')}`}>{company.recruitPhone}</a>
+            </li>
+            <li>
+              <span class="contact__label">이메일</span>
+              <a href={`mailto:${company.recruitEmail}`}>{company.recruitEmail}</a>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .faq { display: grid; gap: var(--space-6); align-items: start; }
+  .faq__navlist { display: flex; gap: var(--space-2); padding: 0; overflow-x: auto; padding-bottom: var(--space-2); }
+  .faq__navlink {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-5);
+    border-radius: var(--radius-pill); border: 1.5px solid var(--color-border);
+    color: var(--brand-900); font-weight: 600; text-decoration: none; white-space: nowrap;
+    transition: background var(--dur-fast), color var(--dur-fast);
+  }
+  .faq__navlink:hover { background: var(--brand-900); border-color: var(--brand-900); color: var(--white); }
+  .faq__body { display: grid; gap: var(--space-8); min-width: 0; }
+  @media (min-width: 900px) {
+    .faq { grid-template-columns: 220px 1fr; gap: var(--space-8); }
+    .faq__nav { position: sticky; top: calc(var(--header-h) + var(--space-5)); }
+    .faq__navlist { flex-direction: column; overflow: visible; }
+    .faq__navlink { border-radius: var(--radius-md); width: 100%; border-color: transparent; background: var(--color-bg-subtle); }
+  }
+
+  .faq__title { font-size: var(--fs-h2); color: var(--brand-900); margin-bottom: var(--space-5); }
+  .acc { display: grid; gap: var(--space-3); }
+  .acc__item {
+    border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--white);
+    transition: box-shadow var(--dur-base), border-color var(--dur-base);
+  }
+  .acc__item[open] { border-color: var(--brand-700); box-shadow: var(--shadow-md); }
+  .acc__summary {
+    display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5);
+    min-height: 56px; cursor: pointer; list-style: none; border-radius: var(--radius-md);
+  }
+  .acc__summary::-webkit-details-marker { display: none; }
+  .acc__q { flex: 1; font-weight: 600; color: var(--brand-900); }
+  .acc__chev { flex: none; width: 22px; height: 22px; color: var(--gray-600); transition: transform var(--dur-base) var(--ease-out); }
+  .acc__item[open] .acc__chev { transform: rotate(180deg); }
+  .badge {
+    flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px;
+    border-radius: 50%; font-size: var(--fs-sm); font-weight: 800;
+  }
+  .badge--q { background: var(--brand-900); color: var(--white); }
+  .badge--a { background: var(--accent-100); color: var(--accent-700); }
+  .acc__answer { display: flex; gap: var(--space-4); padding: 0 var(--space-5) var(--space-5); }
+  .acc__text { display: grid; gap: var(--space-2); color: var(--color-text-muted); padding-top: 3px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (interpolate-size: allow-keywords) {
+      .acc { interpolate-size: allow-keywords; }
+      .acc__item::details-content {
+        block-size: 0; overflow: clip; opacity: 0;
+        transition: block-size var(--dur-base) var(--ease-out), opacity var(--dur-base), content-visibility var(--dur-base) allow-discrete;
+      }
+      .acc__item[open]::details-content { block-size: auto; opacity: 1; }
+    }
+  }
+
+  .contact {
+    padding: var(--space-7) var(--space-6); border-radius: var(--radius-lg);
+    background: var(--brand-900); color: var(--white); display: grid; gap: var(--space-3);
+  }
+  .contact__title { font-size: var(--fs-h3); }
+  .contact__desc { color: rgb(255 255 255 / 0.78); }
+  .contact__list { display: grid; gap: var(--space-2); padding: 0; margin-top: var(--space-3); }
+  .contact__label { display: inline-block; min-width: 4.5rem; color: var(--accent-500); font-weight: 700; }
+  .contact a { color: var(--white); font-weight: 600; }
+</style>

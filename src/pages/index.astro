@@ -1,0 +1,300 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LocationMap from '@/components/LocationMap.astro';
+import Button from '@/components/Button.astro';
+import heroYeouido from '@/assets/images/hero-yeouido.jpg';
+import { company } from '@/data/site';
+import { hero, about, talent, benefits, closing } from '@/data/company';
+import type { BenefitIcon } from '@/data/company';
+
+const icons: Record<BenefitIcon, string[]> = {
+  reward: ['M12 3l2.6 5.3 5.9.9-4.250 4.100 1 5.800L12 16.300 6.750 19.100l1-5.800L3.500 9.200l5.900-.9z'],
+  growth: ['M3 20h18', 'M5 16l5-5 3 3 6-7', 'M15 7h4v4'],
+  health: ['M12 20s-7-4.350-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.650-7 10-7 10z', 'M12 9v4M10 11h4'],
+  rest: ['M12 3v2M4.900 6.900l1.400 1.400M19.100 6.900l-1.400 1.400M3 15h2M19 15h2', 'M7 15a5 5 0 0 1 10 0', 'M3 19h18'],
+  office: ['M5 21V4h9v17', 'M14 9h5v12', 'M3 21h18', 'M8 8h3M8 12h3M8 16h3'],
+};
+---
+
+<BaseLayout transparentHeader>
+  <!-- 1. Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <Picture
+      class="hero__img"
+      src={heroYeouido}
+      formats={['avif', 'webp']}
+      alt=""
+      widths={[768, 1280, 1920, 2400]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="hero__overlay" aria-hidden="true"></div>
+    <div class="container hero__inner">
+      <h1 id="hero-title" class="hero__title" data-reveal>
+        {hero.titleLines.map((line) => <span class="hero__line">{line}</span>)}
+      </h1>
+      <p class="hero__sub" data-reveal>
+        {hero.subtitleLines.map((line) => <span class="hero__subline">{line}</span>)}
+      </p>
+      <div class="hero__cta" data-reveal>
+        <Button href={hero.cta.href} variant="light" size="lg">{hero.cta.label}</Button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. About -->
+  <section class="section about" id="about" aria-labelledby="about-title">
+    <div class="container about__grid">
+      <div class="about__main" data-reveal>
+        <p class="eyebrow">ABOUT US</p>
+        <p class="about__label">Vision</p>
+        <h2 id="about-title" class="about__vision">{about.visionLines.map((l) => <span>{l}</span>)}</h2>
+        <div class="about__body">
+          {about.body.map((p) => <p>{p}</p>)}
+        </div>
+        <ul class="about__values" role="list" aria-label="기본 이념">
+          {about.values.map((v) => <li>{v}</li>)}
+        </ul>
+      </div>
+      <ol class="pillars" role="list" aria-label="핵심 사업 영역">
+        {about.pillars.map((p, i) => (
+          <li class="pillar" data-reveal>
+            <span class="pillar__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3 class="pillar__title">{p.title}</h3>
+              <p class="pillar__en">{p.en}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 3. Talent -->
+  <section class="section section--dark talent" id="talent" aria-labelledby="talent-title">
+    <div class="container">
+      <div class="talent__head" data-reveal>
+        <p class="eyebrow">TALENT</p>
+        <h2 id="talent-title" class="talent__title">
+          {talent.heading.split('FIT').map((part, i, arr) => (
+            <>{part}{i < arr.length - 1 && <span class="talent__fit">FIT</span>}</>
+          ))}
+        </h2>
+        <p class="lead">{talent.subheading}</p>
+      </div>
+      <ul class="talent__grid" role="list">
+        {talent.items.map((t) => (
+          <li class="tcard" data-reveal>
+            <span class="tcard__letter" aria-hidden="true">{t.letter}</span>
+            <h3 class="tcard__name">
+              <span class="tcard__en">{t.en}</span>
+              <span class="tcard__ko">{t.ko}</span>
+            </h3>
+            <p class="tcard__text">{t.lines.map((l) => <span>{l}</span>)}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Benefits -->
+  <section class="section section--subtle" id="benefits" aria-labelledby="benefits-title">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <p class="eyebrow">BENEFITS</p>
+        <h2 id="benefits-title">복리후생</h2>
+      </div>
+      <ul class="benefits" role="list">
+        {benefits.map((b) => (
+          <li class="bcard" data-reveal>
+            <span class="bcard__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                {icons[b.icon].map((d) => <path d={d} />)}
+              </svg>
+            </span>
+            <h3 class="bcard__title">{b.title}</h3>
+            <ul class="bcard__list" role="list">
+              {b.items.map((it) => <li>{it}</li>)}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. Location -->
+  <section class="section" id="location" aria-labelledby="location-title">
+    <div class="container">
+      <div class="sec-head" data-reveal>
+        <p class="eyebrow">LOCATION</p>
+        <h2 id="location-title">오시는 길</h2>
+      </div>
+      <div class="loc">
+        <div class="map" data-reveal>
+          <LocationMap />
+        </div>
+        <div class="info" data-reveal>
+          <h3 class="info__name">{company.nameKo}</h3>
+          <dl class="info__list">
+            <div>
+              <dt>주소</dt>
+              <dd>
+                ({company.postcode}) {company.address}<br />{company.addressDetail}
+              </dd>
+            </div>
+            <div>
+              <dt>채용 문의</dt>
+              <dd><a href={`mailto:${company.recruitEmail}`}>{company.recruitEmail}</a></dd>
+            </div>
+            <div>
+              <dt>전화</dt>
+              <dd><a href={`tel:${company.recruitPhone.replace(/-/g, '')}`}>{company.recruitPhone}</a></dd>
+            </div>
+          </dl>
+          <div class="info__links">
+            {company.mapLinks.map((m) => <Button href={m.href} variant="secondary" size="md">{m.label}</Button>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Closing -->
+  <section class="closing" aria-labelledby="closing-title">
+    <svg class="closing__chart" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 360 L120 320 L220 340 L360 250 L480 280 L640 170 L760 200 L920 90 L1040 120 L1200 30" class="closing__line" />
+      <path d="M0 360 L120 320 L220 340 L360 250 L480 280 L640 170 L760 200 L920 90 L1040 120 L1200 30 V400 H0 Z" class="closing__area" />
+    </svg>
+    <div class="container closing__inner" data-reveal>
+      <h2 id="closing-title" class="closing__title">{closing.title}</h2>
+      <Button href={closing.cta.href} variant="light" size="lg">{closing.cta.label}</Button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; align-items: center;
+    min-height: clamp(560px, 100svh, 860px);
+    padding-block: calc(var(--header-h) + var(--space-7)) var(--space-9);
+    background: var(--brand-950); color: var(--white);
+  }
+  .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; z-index: -2; }
+  .hero__overlay {
+    position: absolute; inset: 0; z-index: -1;
+    background:
+      linear-gradient(90deg, rgb(7 26 51 / 0.82) 0%, rgb(7 26 51 / 0.55) 42%, rgb(7 26 51 / 0.12) 100%),
+      linear-gradient(0deg, rgb(7 26 51 / 0.7) 0%, transparent 30%),
+      linear-gradient(180deg, rgb(7 26 51 / 0.45) 0%, transparent 18%);
+  }
+  .hero__inner { display: grid; gap: var(--space-5); justify-items: start; }
+  .hero__title { font-size: var(--fs-display); line-height: 1.2; font-weight: 800; }
+  .hero__line { display: block; }
+  .hero__line:last-child { color: var(--accent-500); }
+  .hero__sub { font-size: var(--fs-lg); color: rgb(255 255 255 / 0.85); max-width: 40rem; }
+  .hero__subline { display: block; }
+  .hero__cta { margin-top: var(--space-4); }
+
+  /* ---------- About ---------- */
+  .about__grid { display: grid; gap: var(--space-8); align-items: center; }
+  @media (min-width: 960px) { .about__grid { grid-template-columns: 1.3fr 1fr; gap: var(--space-9); } }
+  .about__label {
+    margin-top: var(--space-5); font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--color-text-muted);
+  }
+  .about__vision {
+    margin-top: var(--space-2); font-size: var(--fs-h2); line-height: 1.35; color: var(--brand-900);
+    padding-left: var(--space-5); border-left: 4px solid var(--brand-600);
+  }
+  .about__vision span { display: block; }
+  .about__vision span:last-child { color: var(--brand-700); }
+  .about__body { margin-top: var(--space-6); display: grid; gap: var(--space-4); color: var(--color-text-muted); font-size: var(--fs-lg); }
+  .about__values { display: flex; gap: var(--space-3); margin-top: var(--space-6); padding: 0; list-style: none; }
+  .about__values li {
+    padding: var(--space-2) var(--space-5); border-radius: var(--radius-pill);
+    background: var(--accent-100); color: var(--accent-700); font-weight: 700;
+  }
+  .pillars { display: grid; gap: var(--space-4); padding: 0; list-style: none; }
+  .pillar {
+    display: flex; align-items: center; gap: var(--space-5); padding: var(--space-5) var(--space-6);
+    background: var(--white); border: 1px solid var(--color-border); border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm); transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base);
+  }
+  .pillar:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+  .pillar__num { font-size: 2rem; font-weight: 800; color: var(--brand-100); -webkit-text-stroke: 1px var(--brand-700); line-height: 1; }
+  .pillar__title { font-size: var(--fs-h3); color: var(--brand-900); }
+  .pillar__en { font-size: var(--fs-sm); color: var(--color-text-muted); letter-spacing: 0.04em; }
+
+  /* ---------- Talent ---------- */
+  .talent__head { display: grid; gap: var(--space-4); max-width: 46rem; }
+  .talent__title { font-size: var(--fs-h1); line-height: 1.3; }
+  .talent__fit { color: var(--accent-500); }
+  .talent__grid { display: grid; gap: var(--space-5); margin-top: var(--space-8); padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .tcard {
+    position: relative; overflow: hidden; padding: var(--space-7) var(--space-6);
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
+    border: 1px solid rgb(255 255 255 / 0.16); border-radius: var(--radius-lg);
+    transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-base), background var(--dur-base);
+  }
+  .tcard:hover { transform: translateY(-6px); border-color: var(--accent-500); }
+  .tcard__letter { display: block; font-size: 5.5rem; font-weight: 800; line-height: 1; color: var(--accent-500); }
+  .tcard__name { margin-top: var(--space-4); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); }
+  .tcard__en { font-size: var(--fs-h3); }
+  .tcard__ko { font-size: var(--fs-base); color: var(--accent-500); font-weight: 600; }
+  .tcard__text { margin-top: var(--space-4); color: rgb(255 255 255 / 0.8); }
+  .tcard__text span { display: block; }
+
+  /* ---------- Shared head ---------- */
+  .sec-head { display: grid; gap: var(--space-3); margin-bottom: var(--space-7); }
+  .sec-head h2 { font-size: var(--fs-h2); color: var(--brand-900); }
+
+  /* ---------- Benefits ---------- */
+  .benefits { display: grid; gap: var(--space-5); padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  @media (min-width: 1100px) { .benefits { grid-template-columns: repeat(5, 1fr); } }
+  .bcard {
+    padding: var(--space-6); background: var(--white); border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg); transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base);
+  }
+  .bcard:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+  .bcard__icon {
+    display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--radius-md);
+    background: var(--brand-50); color: var(--brand-700);
+  }
+  .bcard__title { margin-top: var(--space-5); font-size: var(--fs-lg); color: var(--brand-900); }
+  .bcard__list { margin-top: var(--space-3); padding: 0; list-style: none; display: grid; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--fs-sm); }
+  .bcard__list li { position: relative; padding-left: 1rem; }
+  .bcard__list li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 5px; height: 5px; border-radius: 50%; background: var(--brand-600); }
+
+  /* ---------- Location ---------- */
+  .loc { display: grid; gap: var(--space-6); }
+  @media (min-width: 900px) { .loc { grid-template-columns: 1.3fr 1fr; align-items: stretch; } }
+  .map {
+    position: relative; overflow: hidden; min-height: 360px; border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+  }
+  .info {
+    display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-7) var(--space-6);
+    background: var(--white); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+  }
+  .info__name { font-size: var(--fs-h3); color: var(--brand-900); }
+  .info__list { display: grid; gap: var(--space-4); }
+  .info__list dt { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.08em; color: var(--accent-700); }
+  .info__list dd { margin: 0; color: var(--gray-700); }
+  .info__links { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: auto; }
+
+  /* ---------- Closing ---------- */
+  .closing {
+    position: relative; isolation: isolate; overflow: hidden; color: var(--white);
+    padding-block: var(--section-y); background: linear-gradient(135deg, var(--brand-950), var(--brand-800));
+  }
+  .closing__chart { position: absolute; inset: auto 0 0 0; width: 100%; height: 100%; z-index: -1; opacity: 0.55; }
+  .closing__line { fill: none; stroke: var(--accent-500); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .closing__area { fill: var(--white); fill-opacity: 0.05; }
+  .closing__inner { display: grid; gap: var(--space-6); justify-items: start; }
+  .closing__title { font-size: var(--fs-h1); line-height: 1.3; max-width: 36rem; }
+</style>

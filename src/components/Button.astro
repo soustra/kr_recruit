@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+import { withBase } from '@/data/site';
 
 interface Props extends HTMLAttributes<'a'> {
   href: string;
@@ -11,10 +12,11 @@ interface Props extends HTMLAttributes<'a'> {
 
 const { href, variant = 'primary', size = 'md', arrow = true, class: className, ...rest } = Astro.props;
 const external = /^https?:\/\//.test(href);
+const url = withBase(href);
 ---
 
 <a
-  href={href}
+  href={url}
   class:list={['btn', `btn--${variant}`, `btn--${size}`, className]}
   {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
   {...rest}

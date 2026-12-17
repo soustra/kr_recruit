@@ -68,3 +68,10 @@ add_header Content-Security-Policy "frame-ancestors 'none'; object-src 'none'; b
   4. 발급된 **Client ID**를 빌드 환경변수로 지정: `PUBLIC_NAVER_MAP_KEY_ID=발급값 npm run build`
      (Client ID는 공개 식별자이며 등록된 도메인에서만 동작합니다. Client Secret은 사용하지 않습니다.)
   - 키를 지정하면 네이버 도메인이 CSP에 자동으로 추가되고, 네이버 지도 로드에 실패하면 구글 지도가 그대로 표시됩니다.
+
+## GitHub Pages 배포
+`main` 브랜치에 푸시하면 `.github/workflows/deploy-pages.yml`이 자동으로 빌드·배포합니다.
+- 주소: https://soustra.github.io/kr_recruit/
+- 최초 1회 설정: 저장소 **Settings → Pages → Build and deployment → Source: GitHub Actions**
+- GitHub Pages는 `public/_headers`의 보안 헤더를 적용하지 않습니다(HTTPS는 기본 적용). 각 페이지의 CSP `<meta>`는 그대로 동작합니다.
+  보안 헤더까지 적용하려면 Cloudflare Pages·Netlify 또는 자체 서버(README의 Nginx 예시)로 배포하세요.

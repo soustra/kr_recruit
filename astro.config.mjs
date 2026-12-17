@@ -20,6 +20,8 @@ const naverHosts = naverMap
 
 export default defineConfig({
   site: process.env.SITE_URL ?? 'https://recruit.krsec.co.kr',
+  // GitHub Pages(프로젝트 페이지) 배포 시 BASE_PATH=/kr_recruit 로 빌드
+  base: process.env.BASE_PATH ?? '/',
   trailingSlash: 'ignore',
   build: {
     format: 'directory',

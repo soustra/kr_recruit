@@ -1,17 +1,18 @@
 ---
 import Logo from './Logo.astro';
-import { nav } from '@/data/site';
+import { nav, withBase } from '@/data/site';
 
 interface Props { transparent?: boolean }
 const { transparent = false } = Astro.props;
 
-const path = Astro.url.pathname.replace(/\/?$/, '/');
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.slice(base.length).replace(/\/?$/, '/');
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 
 <header class:list={['site-header', { 'site-header--transparent': transparent }]} data-header>
   <div class="container site-header__inner">
-    <a href="/" class="site-header__logo" aria-label="KR투자증권 인재채용 홈">
+    <a href={withBase('/')} class="site-header__logo" aria-label="KR투자증권 인재채용 홈">
       <Logo />
     </a>
 
@@ -30,13 +31,13 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
       <ul role="list" class="site-nav__list">
         {nav.map((item) => (
           <li>
-            <a href={item.href} class="site-nav__link" aria-current={isCurrent(item.href) ? 'page' : undefined}>
+            <a href={withBase(item.href)} class="site-nav__link" aria-current={isCurrent(item.href) ? 'page' : undefined}>
               {item.label}
             </a>
           </li>
         ))}
       </ul>
-      <a href="/recruit/" class="site-nav__cta">지원하기</a>
+      <a href={withBase('/recruit/')} class="site-nav__cta">지원하기</a>
     </nav>
   </div>
 </header>

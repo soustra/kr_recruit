@@ -38,6 +38,13 @@ export const siteMeta = {
     'KR투자증권과 함께 성장할 인재를 찾습니다. 채권·IB 특화 금융투자회사 KR투자증권의 회사 소개, 직무 소개, 채용 공고, 자주 묻는 질문을 확인하세요.',
 } as const;
 
+/** 사이트 내부 경로에 배포 base 경로(예: GitHub Pages의 /kr_recruit/)를 붙임 */
+export function withBase(path: string): string {
+  if (!path.startsWith('/') || path.startsWith('//')) return path;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return `${base}${path}`;
+}
+
 /** 외부 링크로 허용하는 URL인지 검사 (https만 허용) — 데이터 파일 오입력 방어 */
 export function safeExternalUrl(url: string | undefined): string | undefined {
   if (!url) return undefined;

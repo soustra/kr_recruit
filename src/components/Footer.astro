@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { company, nav } from '@/data/site';
+import { company, nav, withBase } from '@/data/site';
 const year = new Date().getFullYear();
 ---
 
@@ -17,8 +17,8 @@ const year = new Date().getFullYear();
     </div>
     <nav aria-label="하단 메뉴">
       <ul role="list" class="site-footer__nav">
-        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
-        <li><a href="/privacy/" class="site-footer__strong">개인정보처리방침</a></li>
+        {nav.map((item) => <li><a href={withBase(item.href)}>{item.label}</a></li>)}
+        <li><a href={withBase('/privacy/')} class="site-footer__strong">개인정보처리방침</a></li>
         <li>
           <a href={company.homepage} target="_blank" rel="noopener noreferrer">
             회사 홈페이지<span class="sr-only"> (새 창)</span>
